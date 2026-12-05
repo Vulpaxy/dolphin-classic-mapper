@@ -2,8 +2,8 @@
 
 Plays Wii games that have no Classic Controller support (Super Mario
 Galaxy 1 & 2, New Super Mario Bros. Wii, Donkey Kong Country Returns,
-Zelda: Twilight Princess, Kirby's Return to Dream Land, Super Paper Mario)
-on a regular controller in Dolphin, laid out like a Classic Controller.
+Zelda: Twilight Princess, Kirby's Return to Dream Land, Super Paper Mario,
+Skylanders) on a regular controller in Dolphin, laid out like a Classic Controller.
 
 These games need a Wii Remote + Nunchuk, so the tool takes the Classic
 Controller layout you already mapped in Dolphin and builds a Wii Remote +
@@ -85,6 +85,13 @@ L/R/ZR shake, ZL Wii A.
 
 **Super Paper Mario** (sideways): A/B jump, X/Y Pixl action, ZL/ZR Wii A, R
 Wii B, L shake, right stick Tippi's pointer (hides when unused).
+
+**Skylanders** (Spyro's Adventure, Giants, Swap Force, Trap Team; one preset
+for all four, every region): laid out like the Xbox / PlayStation versions.
+Left stick move, B jump, Y attack 1, A/R attack 2, X/L attack 3, ZL/ZR
+interact, Minus Skylander stats, D-pad menus. For figures, turn on Dolphin's
+Tools > Emulate Skylander Portal. The Wii controls come from Swap Force; the
+other games are expected to match. SuperChargers Racing is not included.
 
 Sideways games keep shake on buttons even with motion controls on.
 
