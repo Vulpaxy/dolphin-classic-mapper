@@ -12,7 +12,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 import dolphin_classic_mapper as core
 
 APP_ID = "DolphinClassicMapper.App"
-VERSION = "1.2"
+VERSION = "1.3"
 HERE = Path(__file__).resolve().parent          # bundled files (icons)
 # Saved choices live next to the program; for the .exe that is the .exe's
 # folder, not the temporary folder it unpacks into.

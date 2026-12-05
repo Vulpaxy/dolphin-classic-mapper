@@ -413,8 +413,8 @@ GAMES = [
             "Buttons/B": "Y",                           # attack 1 (left)
             "Nunchuk/Buttons/C": "A | R",               # attack 2 (right)
             "Nunchuk/Buttons/Z": "X | L",               # attack 3 (top)
-            "Buttons/-": "ZL | ZR",                     # interact
-            "Buttons/1": "-",                           # Skylander stats
+            "Buttons/-": "- | ZL | ZR",                 # minus (Wii 1 acted as a second pause button)
+            "Buttons/2": "L3 | R3",                     # skip cutscenes
             "Buttons/+": "+", "Buttons/Home": "Home",
             **_stick("D-Pad", "D"),                     # menus
             **_stick("Nunchuk/Stick", "LS"),
@@ -426,8 +426,8 @@ GAMES = [
             ("Y", "Attack 1 (Wii B)"),
             ("A or R", "Attack 2 (C)"),
             ("X or L", "Attack 3 (Z)"),
-            ("ZL or ZR", "Interact (Wii minus)"),
-            ("Minus", "Skylander stats (Wii 1)"),
+            ("Minus, ZL or ZR", "Wii minus"),
+            ("Click either stick", "Skip cutscenes (Wii 2)"),
             ("D-pad", "Menus"),
             ("Plus / Home", "Pause / Home"),
         ],

@@ -102,8 +102,8 @@ Wii B, L shake, right stick Tippi's pointer (hides when unused).
 
 **Skylanders** (Spyro's Adventure, Giants, Swap Force, Trap Team; one preset
 for all four, every region): laid out like the Xbox / PlayStation versions.
-Left stick move, B jump, Y attack 1, A/R attack 2, X/L attack 3, ZL/ZR
-interact, Minus Skylander stats, D-pad menus. For figures, turn on Dolphin's
+Left stick move, B jump, Y attack 1, A/R attack 2, X/L attack 3, Minus,
+ZL or ZR = Wii minus, click either stick = Wii 2 (skip cutscenes), D-pad menus. For figures, turn on Dolphin's
 Tools > Emulate Skylander Portal. The Wii controls come from Swap Force; the
 other games are expected to match. SuperChargers Racing is not included.
 
