@@ -1,0 +1,76 @@
+# Dolphin Classic Mapper
+
+Plays Wii games that have no Classic Controller support (Super Mario
+Galaxy 1 & 2, New Super Mario Bros. Wii, Donkey Kong Country Returns,
+Zelda: Twilight Princess, Kirby's Return to Dream Land, Super Paper Mario)
+on a regular controller in Dolphin, laid out like a Classic Controller.
+
+These games need a Wii Remote + Nunchuk, so the tool takes the Classic
+Controller layout you already mapped in Dolphin and builds a Wii Remote +
+Nunchuk profile per game from it: spin is a button, the right stick moves the
+pointer, tilt is on a stick. Dolphin then loads the right profile by itself
+when the game boots.
+
+## Use
+
+1. In Dolphin, have a Classic Controller mapped to your pad (any Wii Remote
+   slot or a saved Wii Remote profile). The tool reads it from there.
+2. Double-click `Dolphin Classic Mapper.bat`, pick that layout, tick the
+   games, press **Install**.
+3. Start the game. Tweak a profile in Dolphin's controller window
+   (Profiles: `Classic Mapper - ...`) if you like.
+
+### Controller buttons tab
+
+Shows which input on your pad each Classic Controller button comes from, with
+where it physically is ("right button", "left trigger"). The line at the top
+says whether your face buttons use **Nintendo positions** (A on the right, as
+printed on Switch pads) or **Xbox positions** (A on the bottom). Press buttons
+on your pad and the matching row lights up. Change a row from its list, or
+press **Detect** and then the button. **Nintendo / Xbox positions** fill in a
+whole standard layout. Edits are used when you Install, are remembered, and
+can be saved as a Dolphin profile.
+
+### Motion controls
+
+If your controller has a gyro and accelerometer (Switch Pro, Joy-Con,
+DualShock 4, DualSense and similar), its real motion drives the Wii Remote's:
+shake the pad to spin, tilt it for tilt sections. The pointer always stays
+on the right stick (right stick click re-centres it). **Auto** checks whether your pad has the sensors.
+**Never** keeps everything on buttons and sticks. Button spin always works
+too.
+
+**Remove** deletes the profiles and the auto-load settings again. Any game
+settings file the tool changed that existed before gets a
+`.classicmapper.bak` copy first.
+
+Command line: `python dolphin_classic_mapper.py --list`, then
+`--install --layout N [--games galaxy,galaxy2,nsmbw,dkcr,tp,kirby,spm] [--motion auto|on|off] [--player 2] [--dry-run]`.
+
+## Controls (Classic Controller button names)
+
+**Galaxy 1 & 2**: left stick move, A/B jump, Y spin, ZL crouch, right stick
+pointer, X/R shoot Star Bits / grab, right stick click recentres the pointer,
+L recentres the camera, hold ZR + left stick to tilt (Star Ball, Manta Ray,
+Fluzzard).
+
+**NSMB Wii**: left stick or D-pad move, A/B jump, X/Y run/fireball/carry,
+L/R/ZR spin (shake), right stick tilt.
+
+**Donkey Kong Country Returns**: left stick or D-pad move, A/B jump, X/Y/ZL
+grab, L/R/ZR shake (roll, pound, blow).
+
+**Zelda: Twilight Princess (Wii)**: A action, B sword, X spin attack, Y/ZR use
+item with right-stick aiming, ZL lock on, L look around, R Wii 1, left stick
+click Wii 2.
+
+**Kirby's Return to Dream Land** (sideways): A/B jump, X/Y inhale/attack,
+L/R/ZR shake, ZL Wii A.
+
+**Super Paper Mario** (sideways): A/B jump, X/Y Pixl action, ZL/ZR Wii A, R
+Wii B, L shake, right stick Tippi's pointer (hides when unused).
+
+Sideways games keep shake on buttons even with motion controls on.
+
+To add another game, copy an entry in `GAMES` in the script (3-letter game
+ID prefix covers every region).
