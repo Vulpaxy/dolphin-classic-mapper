@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 # your own choices in the window (layouts, ticked games)
 settings.json
+build/
+dist/
+*.spec

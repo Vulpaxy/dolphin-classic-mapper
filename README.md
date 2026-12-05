@@ -11,6 +11,14 @@ Nunchuk profile per game from it: spin is a button, the right stick moves the
 pointer, tilt is on a stick. Dolphin then loads the right profile by itself
 when the game boots.
 
+## Download
+
+Grab `DolphinClassicMapper.exe` from the
+[latest release](https://github.com/Vulpaxy/dolphin-classic-mapper/releases/latest)
+and run it. No Python needed; it keeps its settings in `settings.json` next to
+the .exe. To run from source instead, use Python 3 (pygame optional, for the
+live button check and motion detection). `build_exe.bat` builds the .exe.
+
 ## Use
 
 1. In Dolphin, have a Classic Controller mapped to your pad (any Wii Remote

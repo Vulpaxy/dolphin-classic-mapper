@@ -13,8 +13,11 @@ import dolphin_classic_mapper as core
 
 APP_ID = "DolphinClassicMapper.App"
 VERSION = "1.2"
-HERE = Path(__file__).resolve().parent
-SETTINGS = Path(os.environ.get("DCM_SETTINGS") or HERE / "settings.json")
+HERE = Path(__file__).resolve().parent          # bundled files (icons)
+# Saved choices live next to the program; for the .exe that is the .exe's
+# folder, not the temporary folder it unpacks into.
+APP_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else HERE
+SETTINGS = Path(os.environ.get("DCM_SETTINGS") or APP_DIR / "settings.json")
 
 C = dict(bg="#eef1f7", card="#ffffff", line="#d9dfeb", text="#18202f", muted="#5d6678",
          head="#0b214f", head2="#1b4597", sub="#bccbeb", accent="#1f63e0",
