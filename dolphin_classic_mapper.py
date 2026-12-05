@@ -306,6 +306,52 @@ GAMES = [
         blurb="Sword on B, spin attack on X, items on Y / ZR with stick aiming",
     ),
     Game(
+        key="ss", title="Zelda: Skyward Sword", id_prefixes=["SOU"],
+        bindings={
+            "Buttons/A": "A | B",                       # action, run
+            "Buttons/B": "Y",                           # items (hold for the wheel)
+            "Nunchuk/Shake/X": "X", "Nunchuk/Shake/Y": "X", "Nunchuk/Shake/Z": "X",
+            "Nunchuk/Buttons/Z": "ZL",                  # target
+            "Nunchuk/Buttons/C": "L",                   # look / Fi
+            "Buttons/1": "L3",
+            "Buttons/-": "-", "Buttons/+": "+", "Buttons/Home": "Home",
+            **_stick("D-Pad", "D"),
+            **_stick("Nunchuk/Stick", "LS"),
+            # Right stick swings the sword in its direction...
+            "Swing/Up": "RSUp & !ZR",
+            "Swing/Down": "RSDown & !ZR",
+            "Swing/Left": "RSLeft & !ZR",
+            "Swing/Right": "RSRight & !ZR | R",         # R: both swing = spin attack
+            "Nunchuk/Swing/Right": "R",
+            "Swing/Forward": "R3",                      # stab
+            # ...and aims items while ZR is held
+            "IR/Up": "RSUp & ZR", "IR/Down": "RSDown & ZR",
+            "IR/Left": "RSLeft & ZR", "IR/Right": "RSRight & ZR",
+        },
+        options={"Extension": "Nunchuk", "Extension/Attach MotionPlus": "True",
+                 "IR/Relative Input": "False",   # let go: the remote faces the screen
+                 "IR/Auto-Hide": "False"},
+        cheat_sheet=[
+            ("Left stick", "Move"),
+            ("Right stick", "Swing the sword that way (hold up to charge a Skyward Strike)"),
+            ("Right stick click", "Stab"),
+            ("R", "Spin attack"),
+            ("X", "Shield bash (shakes the Nunchuk)"),
+            ("A or B", "Action, run (Wii A)"),
+            ("Y", "Items: tap to use, hold for the item wheel (Wii B)"),
+            ("Hold ZR + right stick", "Aim items (bow, beetle, slingshot...)"),
+            ("ZL", "Target (Z)"),
+            ("L", "Look around / Fi (C)"),
+            ("Left stick click", "Wii 1"),
+            ("D-pad", "Wii D-pad"),
+            ("Plus / Minus / Home", "Same as the Wii Remote"),
+        ],
+        note="Needs Wii MotionPlus, which the profile attaches. With a gyro pad and "
+             "motion on, swinging the controller works too. If the sword drifts, "
+             "recalibrate when the game asks.",
+        blurb="Right stick swings the sword; hold ZR to aim items",
+    ),
+    Game(
         key="kirby", players=4, title="Kirby's Return to Dream Land", id_prefixes=["SUK"],
         bindings={
             "Buttons/2": "A | B",                       # jump / float
@@ -645,6 +691,8 @@ def compile_expr(expr: str, layout: Layout) -> str | None:
     if not alts:
         return None
     seen = list(dict.fromkeys(alts))   # A and B may share a physical button
+    if len(seen) > 1:  # don't rely on Dolphin's & / | precedence
+        seen = [f"({a})" if " & " in a else a for a in seen]
     return " | ".join(seen)
 
 

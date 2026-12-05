@@ -2,8 +2,8 @@
 
 Plays Wii games that have no Classic Controller support (Super Mario
 Galaxy 1 & 2, New Super Mario Bros. Wii, Donkey Kong Country Returns,
-Zelda: Twilight Princess, Kirby's Return to Dream Land, Super Paper Mario,
-Skylanders) on a regular controller in Dolphin, laid out like a Classic Controller.
+Zelda: Twilight Princess, Zelda: Skyward Sword, Kirby's Return to Dream
+Land, Super Paper Mario, Skylanders) on a regular controller in Dolphin, laid out like a Classic Controller.
 
 These games need a Wii Remote + Nunchuk, so the tool takes the Classic
 Controller layout you already mapped in Dolphin and builds a Wii Remote +
@@ -41,7 +41,7 @@ controls as player 1, each on their own controller and Wii Remote slot
 |---|---|
 | New Super Mario Bros. Wii, Kirby's Return to Dream Land | 4 |
 | Super Mario Galaxy 1 & 2 (Co-Star), Donkey Kong Country Returns, Skylanders | 2 |
-| Twilight Princess, Super Paper Mario | 1 |
+| Twilight Princess, Skyward Sword, Super Paper Mario | 1 |
 
 Each player's controller uses its own layout from the Controller buttons tab,
 and motion controls are decided per controller. A Wii Remote slot that is
@@ -61,7 +61,7 @@ settings file the tool changed that existed before gets a
 `.classicmapper.bak` copy first.
 
 Command line: `python dolphin_classic_mapper.py --list`, then
-`--install --layout N [--games galaxy,galaxy2,nsmbw,dkcr,tp,kirby,spm,skylanders] [--motion auto|on|off] [--p2 N] [--p3 N] [--p4 N] [--dry-run]`.
+`--install --layout N [--games galaxy,galaxy2,nsmbw,dkcr,tp,ss,kirby,spm,skylanders] [--motion auto|on|off] [--p2 N] [--p3 N] [--p4 N] [--dry-run]`.
 
 ## Controls (Classic Controller button names)
 
@@ -79,6 +79,12 @@ grab, L/R/ZR shake (roll, pound, blow).
 **Zelda: Twilight Princess (Wii)**: A action, B sword, X spin attack, Y/ZR use
 item with right-stick aiming, ZL lock on, L look around, R Wii 1, left stick
 click Wii 2.
+
+**Zelda: Skyward Sword** (Wii MotionPlus, attached by the profile): right
+stick swings the sword in the direction you push it (hold up to charge a
+Skyward Strike), right stick click stabs, R spin attack, X shield bash, A/B
+action, Y items (hold for the wheel), hold ZR + right stick to aim items, ZL
+target, L look / Fi. With a gyro pad and motion on, swinging the pad works too.
 
 **Kirby's Return to Dream Land** (sideways): A/B jump, X/Y inhale/attack,
 L/R/ZR shake, ZL Wii A.
