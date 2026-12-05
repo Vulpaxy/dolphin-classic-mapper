@@ -60,6 +60,8 @@ WHERE_XINPUT = dict(WHERE, **{"Button A": "bottom button", "Button B": "right bu
                               "Button X": "left button", "Button Y": "top button"})
 
 
+NO_PLAYER = "None"
+
 MOTION_MODES = ["Auto: when the controller has a gyro",
                 "Always (controller must have a gyro)", "Never: buttons and sticks only"]
 
@@ -430,22 +432,22 @@ class App:
         ttk.Label(left, text="PLAYERS", style="Section.TLabel").pack(anchor="w", pady=(20, 4))
         grid = ttk.Frame(left, style="Card.TFrame")
         grid.pack(anchor="w", fill="x")
-        self.p1_var = tk.StringVar()
-        self.slot_var = tk.StringVar(value=str(self.settings.get("slot", 1)))
-
-        ttk.Label(grid, text="Player 1 controller", style="Card.TLabel").grid(
-            row=0, column=0, sticky="w", pady=3)
-        self.p1_combo = ttk.Combobox(grid, textvariable=self.p1_var, state="readonly", width=46)
-        self.p1_combo.grid(row=0, column=1, sticky="w", padx=8)
-        self.p1_combo.bind("<<ComboboxSelected>>", lambda e: self.refresh_preview())
-
-        ttk.Label(grid, text="Single-player games use", style="Card.TLabel").grid(
-            row=1, column=0, sticky="w", pady=3)
-        slot = ttk.Frame(grid, style="Card.TFrame")
-        slot.grid(row=1, column=1, sticky="w", padx=8)
-        ttk.Combobox(slot, textvariable=self.slot_var, values=["1", "2", "3", "4"],
-                     state="readonly", width=3).pack(side="left")
-        ttk.Label(slot, text="Wii Remote slot", style="CardMuted.TLabel").pack(side="left", padx=6)
+        self.player_vars = {n: tk.StringVar() for n in (1, 2, 3, 4)}
+        self.p1_var = self.player_vars[1]
+        self.player_combos = {}
+        for n in (1, 2, 3, 4):
+            ttk.Label(grid, text=f"Player {n}", style="Card.TLabel").grid(
+                row=n - 1, column=0, sticky="w", pady=3)
+            cb = ttk.Combobox(grid, textvariable=self.player_vars[n], state="readonly",
+                              width=46)
+            cb.grid(row=n - 1, column=1, sticky="w", padx=8)
+            cb.bind("<<ComboboxSelected>>", lambda e: self.refresh_preview())
+            self.player_combos[n] = cb
+        self.p1_combo = self.player_combos[1]
+        ttk.Label(grid, text="Players 2-4 get the same controls as player 1 on their own "
+                  "controller, in games that have co-op.", style="CardMuted.TLabel",
+                  wraplength=int(560 * self.scale), justify="left").grid(
+            row=4, column=0, columnspan=2, sticky="w", pady=(2, 0))
 
         ttk.Label(left, text="MOTION CONTROLS", style="Section.TLabel").pack(
             anchor="w", pady=(16, 4))
@@ -523,6 +525,16 @@ class App:
             p.insert("end", g.title + "\n", "h")
             p1 = self._layout_by_label(self.p1_var.get())
             motion, gyro = self.motion_for(p1) and g.motion_ok, False
+            seats = [n for n in (1, 2, 3, 4) if n <= g.players and
+                     (n == 1 or self.player_vars[n].get() != NO_PLAYER)]
+            who = []
+            for n in seats:
+                lay = self._layout_by_label(self.player_vars[n].get())
+                name = lay.device.split("/", 2)[-1] if lay else "?"
+                mot = " (motion)" if lay and g.motion_ok and self.motion_for(lay) else ""
+                who.append(f"P{n} {name}{mot}")
+            cap = "1 player" if g.players == 1 else f"up to {g.players} players"
+            p.insert("end", f"{cap}: " + ", ".join(who) + "\n", "who")
             for btn, action in core.game_sheet(g, motion, gyro):
                 p.insert("end", btn, ("btn", "row"))
                 p.insert("end", f"\t{action}\n", "row")
@@ -823,6 +835,10 @@ class App:
                 var.set(labels[min(fallback, len(labels) - 1)])
             else:
                 var.set("")
+        for n in (2, 3, 4):
+            self.player_combos[n]["values"] = [NO_PLAYER] + labels
+            want = self.settings.get(f"p{n}", NO_PLAYER)
+            self.player_vars[n].set(want if want in labels else NO_PLAYER)
         self._games_changed()
         self.load_editor()
         n = len(self.layouts)
@@ -848,8 +864,10 @@ class App:
 
     def _save_settings(self):
         self.settings.update(
-            games=[g.key for g in self.chosen_games()], slot=int(self.slot_var.get() or 1),
-            p1=self.p1_var.get(), edit=self.edit_var.get(),
+            games=[g.key for g in self.chosen_games()],
+            p1=self.p1_var.get(), p2=self.player_vars[2].get(),
+            p3=self.player_vars[3].get(), p4=self.player_vars[4].get(),
+            edit=self.edit_var.get(),
             motion=self.motion_var.get(),
             edits={k: {"inputs": v.inputs} for k, v in self.edits.items() if self._differs(v)})
         try:
@@ -890,7 +908,9 @@ class App:
         self._clear_log()
         self.nb.select(self.tab_log)
         try:
-            core.install(self.user_dir, p1, games, int(self.slot_var.get() or 1),
+            others = {n: self._layout_by_label(self.player_vars[n].get())
+                      for n in (2, 3, 4) if self.player_vars[n].get() != NO_PLAYER}
+            core.install(self.user_dir, p1, games, player_layouts=others,
                          log=self._log, motion_for=self.motion_for)
         except OSError as e:
             messagebox.showerror("Dolphin Classic Mapper", str(e))

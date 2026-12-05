@@ -31,6 +31,22 @@ press **Detect** and then the button. **Nintendo / Xbox positions** fill in a
 whole standard layout. Edits are used when you Install, are remembered, and
 can be saved as a Dolphin profile.
 
+### Players
+
+Pick a controller layout for each player. Players 2-4 get exactly the same
+controls as player 1, each on their own controller and Wii Remote slot
+(player 2 = Wii Remote 2, and so on), in the games that have co-op:
+
+| Game | Players |
+|---|---|
+| New Super Mario Bros. Wii, Kirby's Return to Dream Land | 4 |
+| Super Mario Galaxy 1 & 2 (Co-Star), Donkey Kong Country Returns, Skylanders | 2 |
+| Twilight Princess, Super Paper Mario | 1 |
+
+Each player's controller uses its own layout from the Controller buttons tab,
+and motion controls are decided per controller. A Wii Remote slot that is
+switched off in Dolphin is set to Emulated when a player needs it.
+
 ### Motion controls
 
 If your controller has a gyro and accelerometer (Switch Pro, Joy-Con,
@@ -45,7 +61,7 @@ settings file the tool changed that existed before gets a
 `.classicmapper.bak` copy first.
 
 Command line: `python dolphin_classic_mapper.py --list`, then
-`--install --layout N [--games galaxy,galaxy2,nsmbw,dkcr,tp,kirby,spm] [--motion auto|on|off] [--player 2] [--dry-run]`.
+`--install --layout N [--games galaxy,galaxy2,nsmbw,dkcr,tp,kirby,spm,skylanders] [--motion auto|on|off] [--p2 N] [--p3 N] [--p4 N] [--dry-run]`.
 
 ## Controls (Classic Controller button names)
 

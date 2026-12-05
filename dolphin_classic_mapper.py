@@ -93,7 +93,7 @@ class Game:
     options: dict[str, str] = field(default_factory=dict)
     cheat_sheet: list[tuple[str, str]] = field(default_factory=list)
     note: str = ""
-    players: int = 1                # >1: one profile per player, Wii Remotes 1..n
+    players: int = 1                # most players the game takes (Wii Remotes 1..n)
     blurb: str = ""                 # one line for the window
     # With motion controls on: binding changes (None removes one) and controls list
     motion_bindings: dict[str, str | None] = field(default_factory=dict)
@@ -190,7 +190,7 @@ GALAXY_MOTION_SHEET = [
 
 GAMES = [
     Game(
-        key="galaxy", title="Super Mario Galaxy", id_prefixes=["RMG"],
+        key="galaxy", players=2, title="Super Mario Galaxy", id_prefixes=["RMG"],
         bindings=GALAXY_BINDINGS, options=GALAXY_OPTIONS, cheat_sheet=GALAXY_SHEET,
         motion_bindings=GALAXY_MOTION_BINDINGS, motion_sheet=GALAXY_MOTION_SHEET,
         note="If a tilt level rolls the wrong way, swap Tilt Forward/Backward in "
@@ -198,14 +198,14 @@ GAMES = [
         blurb="Wii Remote + Nunchuk, pointer on the right stick",
     ),
     Game(
-        key="galaxy2", title="Super Mario Galaxy 2", id_prefixes=["SB4"],
+        key="galaxy2", players=2, title="Super Mario Galaxy 2", id_prefixes=["SB4"],
         bindings=GALAXY_BINDINGS, options=GALAXY_OPTIONS, cheat_sheet=GALAXY_SHEET,
         motion_bindings=GALAXY_MOTION_BINDINGS, motion_sheet=GALAXY_MOTION_SHEET,
         note="Yoshi's tongue is X or R while aiming with the right stick.",
         blurb="Same layout as Galaxy, Yoshi's tongue on X / R",
     ),
     Game(
-        key="nsmbw", title="New Super Mario Bros. Wii", id_prefixes=["SMN"],
+        key="nsmbw", players=4, title="New Super Mario Bros. Wii", id_prefixes=["SMN"],
         bindings={
             "Buttons/A": "A | B",                       # jump / swim
             "Buttons/B": "X | Y",                       # run / fireball / carry
@@ -240,7 +240,7 @@ GAMES = [
         blurb="Nunchuk mode: run on X / Y, spin on the shoulders, tilt by motion or stick",
     ),
     Game(
-        key="dkcr", title="Donkey Kong Country Returns", id_prefixes=["SF8"],
+        key="dkcr", players=2, title="Donkey Kong Country Returns", id_prefixes=["SF8"],
         bindings={
             "Buttons/A": "A | B",                       # jump
             "Buttons/B": "X | Y",                       # grab / hold barrels
@@ -306,7 +306,7 @@ GAMES = [
         blurb="Sword on B, spin attack on X, items on Y / ZR with stick aiming",
     ),
     Game(
-        key="kirby", title="Kirby's Return to Dream Land", id_prefixes=["SUK"],
+        key="kirby", players=4, title="Kirby's Return to Dream Land", id_prefixes=["SUK"],
         bindings={
             "Buttons/2": "A | B",                       # jump / float
             "Buttons/1": "X | Y",                       # inhale / attack
@@ -360,7 +360,7 @@ GAMES = [
         blurb="Sideways Wii Remote, Tippi's pointer on the right stick",
     ),
     Game(
-        key="skylanders", title="Skylanders (Spyro's Adventure to Trap Team)",
+        key="skylanders", players=2, title="Skylanders (Spyro's Adventure to Trap Team)",
         id_prefixes=["SSP", "SKY", "SVX", "SK8"],
         bindings={
             "Buttons/A": "B",                           # jump (bottom button)
@@ -697,15 +697,13 @@ def build_profile(game: Game, layout: Layout, motion: bool = False,
     return ini, skipped
 
 
-def profile_name(game: Game, player: int | None = None) -> str:
+def profile_name(game: Game, player: int = 1) -> str:
     name = PROFILE_PREFIX + game.title.replace(".", "").replace(":", "")
-    return f"{name} P{player}" if player else name
+    return f"{name} P{player}" if player > 1 else name
 
 
 def profile_names(game: Game) -> list[str]:
-    if game.players > 1:
-        return [profile_name(game, p) for p in range(1, game.players + 1)]
-    return [profile_name(game)]
+    return [profile_name(game, p) for p in range(1, 5)]
 
 
 def describe(game: Game, layout: Layout | None = None, motion: bool = False,
@@ -743,46 +741,58 @@ def _ensure_emulated(user_dir: Path, slot: int, dry_run: bool, log) -> None:
         path.write_text(ini.text(), encoding="utf-8")
 
 
-def install(user_dir: Path, layout: Layout, games: list[Game], slot: int = 1,
+def install(user_dir: Path, layout: Layout, games: list[Game],
             dry_run: bool = False, log=print,
             player_layouts: dict[int, Layout] | None = None,
             extra_ids: dict[str, list[str]] | None = None,
             motion_for=None, gyro_aim: bool = False) -> None:
     """Write profiles and per-game auto-load.
 
-    layout          layout for player 1 (or for `slot` in single-player games)
-    player_layouts  {player: layout} for multiplayer presets (default: layout)
-    extra_ids       {game key: [game IDs]} e.g. a mod built with its own ID
+    layout          player 1's layout (Wii Remote 1)
+    player_layouts  {2: layout, 3: ..., 4: ...}: other players, each on their own
+                    controller and Wii Remote; same controls as player 1
+    extra_ids       {game key: [game IDs]} extra IDs to auto-load for
     motion_for      function(layout) -> bool: use the pad's gyro/accelerometer
-    gyro_aim        with motion, aim the pointer by pointing the pad (Galaxy)
+    gyro_aim        with motion, aim the pointer by pointing the pad
     """
     motion_for = motion_for or (lambda lay: False)
     prof_dir = user_dir / "Config" / "Profiles" / "Wiimote"
     gs_dir = user_dir / "GameSettings"
-    player_layouts = player_layouts or {}
     extra_ids = extra_ids or {}
+    players = {1: layout}
+    players.update({p: l for p, l in (player_layouts or {}).items() if l and 2 <= p <= 4})
 
-    # Presets that share game IDs would overwrite each other: multiplayer wins.
-    taken = {p for g in games if g.players > 1 for p in g.id_prefixes}
-    for g in [g for g in games if g.players == 1 and set(g.id_prefixes) & taken]:
-        log(f"Skipping '{g.title}': the multiplayer preset for the same game "
-            "already sets player 1.")
-        games = [x for x in games if x is not g]
-
-    log(f"Layout: {layout.label}")
+    log("Players: " + ", ".join(f"{p}: {l.label}" for p, l in sorted(players.items())))
     if layout.missing:
-        log("  Not mapped in this layout: " + ", ".join(layout.missing))
+        log("  Not mapped in player 1's layout: " + ", ".join(layout.missing))
 
     for game in games:
         log("")
         log(describe(game, motion=bool(motion_for(layout)) and game.motion_ok,
                      gyro=gyro_aim))
-        if game.players > 1:
-            seats = [(p, p, player_layouts.get(p, layout), profile_name(game, p))
-                     for p in range(1, game.players + 1)]
-        else:
-            seats = [(slot, slot, layout, profile_name(game))]
+        seats = [(p, p, lay, profile_name(game, p))
+                 for p, lay in sorted(players.items()) if p <= game.players]
+        extra = [p for p in players if p > game.players]
+        if extra:
+            log(f"  ({game.players}-player game: players "
+                f"{', '.join(map(str, sorted(extra)))} not set up)")
         ids = list(dict.fromkeys(game.id_prefixes + extra_ids.get(game.key, [])))
+        if not dry_run:
+            # Drop auto-loads for players no longer assigned (ours only)
+            for prefix in ids:
+                gpath = gs_dir / f"{prefix}.ini"
+                if not gpath.exists():
+                    continue
+                gi = Ini.load(gpath)
+                changed = False
+                for slot in range(2, 5):
+                    if slot in players and slot <= game.players:
+                        continue
+                    v = gi.items("Controls").get(f"WiimoteProfile{slot}", "")
+                    if v.startswith(PROFILE_PREFIX):
+                        changed |= gi.remove("Controls", f"WiimoteProfile{slot}")
+                if changed:
+                    gpath.write_text(gi.text(), encoding="utf-8")
 
         for player, wslot, lay, name in seats:
             motion = bool(motion_for(lay)) and game.motion_ok
@@ -889,7 +899,10 @@ def main(argv=None) -> int:
                     "e.g. 'SDL/0/Xbox Series X Controller'")
     ap.add_argument("--games", default="galaxy,galaxy2,nsmbw",
                     help="comma list: " + ", ".join(GAMES_BY_KEY))
-    ap.add_argument("--player", type=int, default=1, choices=[1, 2, 3, 4])
+    for n in (2, 3, 4):
+        ap.add_argument(f"--p{n}", type=int, metavar="N",
+                        help=f"layout number from --list for player {n} "
+                             f"(multiplayer games; own controller, same controls)")
     ap.add_argument("--motion", choices=["auto", "on", "off"], default="auto",
                     help="use the pad's gyro/accelerometer: auto = when the pad has them")
     ap.add_argument("--dry-run", action="store_true", help="show, write nothing")
@@ -929,7 +942,16 @@ def main(argv=None) -> int:
         return 1
     motion_for = {"on": lambda l: l.backend in ("SDL", "DSUClient") and not l.is_raw,
                   "off": lambda l: False, "auto": motion_capable_by_name}[args.motion]
-    install(user_dir, layout, games, args.player, args.dry_run, motion_for=motion_for)
+    others = {}
+    for n in (2, 3, 4):
+        k = getattr(args, f"p{n}")
+        if k is not None:
+            if not 1 <= k <= len(layouts):
+                print(f"No such layout for --p{n}; run --list.", file=sys.stderr)
+                return 1
+            others[n] = layouts[k - 1]
+    install(user_dir, layout, games, args.dry_run, player_layouts=others,
+            motion_for=motion_for)
     return 0
 
 
