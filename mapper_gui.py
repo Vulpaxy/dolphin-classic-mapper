@@ -12,7 +12,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 import dolphin_classic_mapper as core
 
 APP_ID = "DolphinClassicMapper.App"
-VERSION = "1.3"
+VERSION = "1.3.1"
 HERE = Path(__file__).resolve().parent          # bundled files (icons)
 # Saved choices live next to the program; for the .exe that is the .exe's
 # folder, not the temporary folder it unpacks into.
@@ -64,6 +64,7 @@ WHERE_XINPUT = dict(WHERE, **{"Button A": "bottom button", "Button B": "right bu
 
 
 NO_PLAYER = "None"
+SAME_ON = "Player 1's controls on "   # + Dolphin device of a connected pad
 
 MOTION_MODES = ["Auto: when the controller has a gyro",
                 "Always (controller must have a gyro)", "Never: buttons and sticks only"]
@@ -122,6 +123,21 @@ class PadReader:
             self.pg.event.get()
         except Exception:
             pass
+
+    def devices(self) -> list[str]:
+        """Connected pads as Dolphin names them: SDL/<n>/<name>, n counting pads with that name."""
+        if not self.ok:
+            return []
+        self._pump(); out, count = [], {}
+        for i in range(self.pg.joystick.get_count()):
+            try:
+                name = (self.ctl.Controller(i).name if self.ctl.is_controller(i)
+                        else self.pg.joystick.Joystick(i).get_name())
+            except Exception:
+                continue
+            k = count.get(name, 0); count[name] = k + 1
+            out.append(f"SDL/{k}/{name}")
+        return out
 
     def find(self, layout: core.Layout):
         """(kind, device object) for the layout's controller, or None."""
@@ -448,7 +464,8 @@ class App:
             self.player_combos[n] = cb
         self.p1_combo = self.player_combos[1]
         ttk.Label(grid, text="Players 2-4 get the same controls as player 1 on their own "
-                  "controller, in games that have co-op.", style="CardMuted.TLabel",
+                  "controller, in games that have co-op. Pick \"Player 1's controls on\" a "
+                  "connected pad, or a layout; two players never share one controller.", style="CardMuted.TLabel",
                   wraplength=int(560 * self.scale), justify="left").grid(
             row=4, column=0, columnspan=2, sticky="w", pady=(2, 0))
 
@@ -612,6 +629,9 @@ class App:
         return self._layout_by_label(self.edit_var.get())
 
     def _layout_by_label(self, label: str) -> core.Layout | None:
+        if label.startswith(SAME_ON):
+            p1 = self._layout_by_label(self.p1_var.get())
+            return core.on_device(p1, label[len(SAME_ON):], label) if p1 else None
         if label in self.edits:
             return self.edits[label]
         return next((l for l in self.layouts if l.label == label), None)
@@ -838,10 +858,13 @@ class App:
                 var.set(labels[min(fallback, len(labels) - 1)])
             else:
                 var.set("")
+        same = [SAME_ON + d for d in self.pad.devices()] if self.pad.ok else []
         for n in (2, 3, 4):
-            self.player_combos[n]["values"] = [NO_PLAYER] + labels
             want = self.settings.get(f"p{n}", NO_PLAYER)
-            self.player_vars[n].set(want if want in labels else NO_PLAYER)
+            if want.startswith(SAME_ON) and want not in same:
+                same.append(want)          # saved choice for a pad that is unplugged right now
+            self.player_combos[n]["values"] = [NO_PLAYER] + same + labels
+            self.player_vars[n].set(want if want in same + labels else NO_PLAYER)
         self._games_changed()
         self.load_editor()
         n = len(self.layouts)

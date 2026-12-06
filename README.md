@@ -43,7 +43,11 @@ can be saved as a Dolphin profile.
 
 Pick a controller layout for each player. Players 2-4 get exactly the same
 controls as player 1, each on their own controller and Wii Remote slot
-(player 2 = Wii Remote 2, and so on), in the games that have co-op:
+(player 2 = Wii Remote 2, and so on), in the games that have co-op.
+For players 2-4 you can pick "Player 1's controls on" any connected controller.
+Two players never share a controller: if two pick the same pad, the later one
+moves to the next pad of that kind.
+
 
 | Game | Players |
 |---|---|
@@ -103,7 +107,7 @@ Wii B, L shake, right stick Tippi's pointer (hides when unused).
 **Skylanders** (Spyro's Adventure, Giants, Swap Force, Trap Team; one preset
 for all four, every region): laid out like the Xbox / PlayStation versions.
 Left stick move, B jump, Y attack 1, A/R attack 2, X/L attack 3, Minus,
-ZL or ZR = Wii minus, click either stick = Wii 2 (skip cutscenes), D-pad menus. For figures, turn on Dolphin's
+ZL or ZR = Wii minus, click either stick = Wii 2 (skip cutscenes), D-pad menus. Real motion works on controllers with a gyro. For figures, turn on Dolphin's
 Tools > Emulate Skylander Portal. The Wii controls come from Swap Force; the
 other games are expected to match. SuperChargers Racing is not included.
 

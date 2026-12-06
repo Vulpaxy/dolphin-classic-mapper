@@ -431,7 +431,8 @@ GAMES = [
             ("D-pad", "Menus"),
             ("Plus / Home", "Pause / Home"),
         ],
-        motion_ok=False,
+        
+        # upright Wii Remote + Nunchuk: a gyro pad's real motion is the Wii Remote's
         note="Laid out like the Xbox and PlayStation versions. For figures, use "
              "Dolphin's Tools > Emulate Skylander Portal. Controls follow Swap "
              "Force's Wii layout; the series kept the same scheme.",
@@ -582,6 +583,30 @@ def _layout_from(label: str, values: dict[str, str]) -> Layout | None:
             else:
                 missing.append(k)
     return Layout(label, device, found, missing, guessed)
+
+
+def on_device(layout: Layout, device: str, label: str | None = None) -> Layout:
+    """The same Classic layout read from another controller (Dolphin device string)."""
+    lay = layout.copy(); lay.device = device
+    lay.label = label or f"{layout.label} on {device}"
+    return lay
+
+
+def unique_devices(players: dict[int, Layout], log=print) -> dict[int, Layout]:
+    """Each player on their own controller: a player whose device is already taken by a
+    lower player moves to the next free index of the same pad (SDL/0/X -> SDL/1/X)."""
+    used, out = set(), {}
+    for p in sorted(players):
+        lay = players[p]; parts = lay.device.split("/", 2)
+        if lay.device in used and len(parts) == 3 and parts[1].isdigit():
+            i = int(parts[1])
+            while f"{parts[0]}/{i}/{parts[2]}" in used:
+                i += 1
+            lay = on_device(lay, f"{parts[0]}/{i}/{parts[2]}")
+            log(f"Player {p} shared player {min(q for q in out if out[q].device == players[p].device)}'s "
+                f"controller: moved to {lay.device}")
+        used.add(lay.device); out[p] = lay
+    return out
 
 
 def face_preset(backend: str, style: str) -> dict[str, str]:
@@ -809,6 +834,7 @@ def install(user_dir: Path, layout: Layout, games: list[Game],
     extra_ids = extra_ids or {}
     players = {1: layout}
     players.update({p: l for p, l in (player_layouts or {}).items() if l and 2 <= p <= 4})
+    players = unique_devices(players, log)
 
     log("Players: " + ", ".join(f"{p}: {l.label}" for p, l in sorted(players.items())))
     if layout.missing:
